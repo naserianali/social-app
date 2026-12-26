@@ -9,7 +9,7 @@ import (
 
 var Validator = validator.New()
 
-func validateUser(c fiber.Ctx) error {
+func ValidateUser(c fiber.Ctx) error {
 	var errors []*models.IError
 	var body models.UserModel
 

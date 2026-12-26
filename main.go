@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"social-app/database"
+	"social-app/routes"
 
 	_ "social-app/docs"
 
@@ -38,6 +39,8 @@ func main() {
 	app.Get("/", func(c fiber.Ctx) error {
 		return c.SendString("Hello, World!")
 	})
+
+	routes.SetupRoutes(app)
 
 	app.Get("/swagger/*", swaggo.HandlerDefault)
 
