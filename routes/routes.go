@@ -10,4 +10,5 @@ import (
 func SetupRoutes(app *fiber.App) {
 	users := app.Group("/users")
 	users.Post("/signup", validation.ValidateUser, controllers.Register)
+	users.Post("/signin", validation.ValidateUser, controllers.Login)
 }

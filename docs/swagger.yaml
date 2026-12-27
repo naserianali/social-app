@@ -9,11 +9,14 @@ definitions:
       lastName:
         type: string
       password:
-        minLength: 8
         type: string
-    required:
-    - email
-    - password
+    type: object
+  models.LoginUser:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
     type: object
   models.UserModel:
     properties:
@@ -49,6 +52,38 @@ info:
   title: Fiber Golang Mongo Grpc Websocet etc..
   version: "1.0"
 paths:
+  /users/signin:
+    post:
+      consumes:
+      - application/json
+      description: Login a user using password, email
+      parameters:
+      - description: User registration payload
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/models.LoginUser'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.UserModel'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Login new user
+      tags:
+      - Authentication
   /users/signup:
     post:
       consumes:
@@ -70,6 +105,11 @@ paths:
             $ref: '#/definitions/models.UserModel'
         "400":
           description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
           schema:
             additionalProperties: true
             type: object

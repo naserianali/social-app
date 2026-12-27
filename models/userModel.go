@@ -14,8 +14,13 @@ type UserModel struct {
 }
 
 type CreateUser struct {
-	Email     string `json:"email" bson:"email" validate:"required,email"`
-	Password  string `json:"password" bson:"password" validate:"required,min=8"`
-	FirstName string `json:"firstName" bson:"firstName"`
-	LastName  string `json:"lastName" bson:"lastName"`
+	Email     string
+	Password  string
+	FirstName string
+	LastName  string
+}
+
+type LoginUser struct {
+	Email    string
+	Password string
 }
