@@ -12,15 +12,21 @@ type UserModel struct {
 	Followers []string      `json:"followers" bson:"followers"`
 	Following []string      `json:"following" bson:"following"`
 }
-
 type CreateUser struct {
-	Email     string
-	Password  string
-	FirstName string
-	LastName  string
+	Email     string `json:"email" validate:"required,email"`
+	Password  string `json:"password" validate:"required,min=6"`
+	FirstName string `json:"first_name" validate:"required"`
+	LastName  string `json:"last_name" validate:"required"`
 }
 
 type LoginUser struct {
-	Email    string
-	Password string
+	Email    string `json:"email" validate:"required,email"`
+	Password string `json:"password" validate:"required"`
+}
+
+type UpdateUser struct {
+	FirstName string `json:"first_name"`
+	LastName  string `json:"last_name"`
+	ImageUrl  string `json:"image_url"`
+	Bio       string `json:"bio"`
 }
