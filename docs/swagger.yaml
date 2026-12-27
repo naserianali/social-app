@@ -52,7 +52,7 @@ info:
   title: Fiber Golang Mongo Grpc Websocet etc..
   version: "1.0"
 paths:
-  /users/signin:
+  /auth/login:
     post:
       consumes:
       - application/json
@@ -84,7 +84,7 @@ paths:
       summary: Login new user
       tags:
       - Authentication
-  /users/signup:
+  /auth/register:
     post:
       consumes:
       - application/json
@@ -116,6 +116,37 @@ paths:
       summary: Register new user
       tags:
       - Authentication
+  /users/{id}:
+    get:
+      consumes:
+      - application/json
+      description: get user by id
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.UserModel'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties: true
+            type: object
+      summary: get user by id
+      tags:
+      - Users
 schemes:
 - http
 securityDefinitions:

@@ -26,7 +26,7 @@ import (
 // @Success 201 {object} models.UserModel
 // @Failure 400 {object} map[string]any
 // @Failure 409 {object} map[string]any
-// @Router /users/signup [post]
+// @Router /auth/register [post]
 func Register(c fiber.Ctx) error {
 	userCollection := database.DB.Collection("users")
 
@@ -125,7 +125,7 @@ func Register(c fiber.Ctx) error {
 // @Success 201 {object} models.UserModel
 // @Failure 400 {object} map[string]any
 // @Failure 409 {object} map[string]any
-// @Router /users/signin [post]
+// @Router /auth/login [post]
 func Login(c fiber.Ctx) error {
 	userCollection := database.DB.Collection("users")
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

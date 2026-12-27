@@ -8,7 +8,7 @@ type UserModel struct {
 	Email     string        `json:"email" bson:"email" validate:"required,email"`
 	ImageUrl  string        `json:"imageUrl" bson:"imageUrl"`
 	Bio       string        `json:"bio" bson:"bio"`
-	Password  string        `json:"password" bson:"password" validate:"required,min=8"`
+	Password  string        `json:"-" bson:"password" validate:"required,min=8"`
 	Followers []string      `json:"followers" bson:"followers"`
 	Following []string      `json:"following" bson:"following"`
 }
