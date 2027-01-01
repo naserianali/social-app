@@ -205,7 +205,7 @@ paths:
     patch:
       consumes:
       - application/json
-      description: follow or unfllow user
+      description: follow or unfollow user
       parameters:
       - description: User Id
         in: path
@@ -238,7 +238,42 @@ paths:
             type: object
       security:
       - BearerAuth: []
-      summary: follow or unfllow user
+      summary: follow or unfollow user
+      tags:
+      - Users
+  /users/suggestion:
+    get:
+      consumes:
+      - application/json
+      description: get suggested users
+      parameters:
+      - description: 'details '
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateUser'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: get suggested users
       tags:
       - Users
 schemes:

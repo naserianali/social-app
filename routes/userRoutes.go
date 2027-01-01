@@ -9,6 +9,8 @@ import (
 
 func SetupUserRoutes(app *fiber.App) {
 	users := app.Group("/users")
+	users.Get("/suggestion", middleware.AuthMiddleware, controllers.GetSugUser)
+
 	user := users.Group("/:id")
 	user.Get("/", controllers.GetUserById)
 	user.Patch("/", middleware.AuthMiddleware, controllers.UpdateUser)

@@ -150,8 +150,8 @@ func UpdateUser(c fiber.Ctx) error {
 }
 
 // FollowingUser
-// @Summary follow or unfllow user
-// @Description follow or unfllow user
+// @Summary follow or unfollow user
+// @Description follow or unfollow user
 // @Tags Users
 // @Accept json
 // @Produce json
@@ -222,5 +222,114 @@ func FollowingUser(c fiber.Ctx) error {
 			"first_user":  FirstUser,
 			"second_user": SecondUser,
 		},
+	})
+}
+
+// GetSugUser
+// @Summary get suggested users
+// @Description get suggested users
+// @Tags Users
+// @Accept json
+// @Produce json
+// @Param user body models.UpdateUser true "details "
+// @Failure 200 {object} map[string]any
+// @Failure 400 {object} map[string]any
+// @Failure 409 {object} map[string]any
+// @security BearerAuth
+// @Router /users/suggestion [Get]
+func GetSugUser(c fiber.Ctx) error {
+	var UserCollection = database.DB.Collection("users")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	var MainUser models.UserModel
+	var AllSugUsers []models.UserModel
+
+	MainUserHex := c.Params("UserId")
+	MainUserId, err := bson.ObjectIDFromHex(MainUserHex)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"success": false,
+			"error":   "invalid user id",
+		})
+	}
+	err = UserCollection.FindOne(ctx, bson.M{"_id": MainUserId}).Decode(&MainUser)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "cannot fetch user",
+			"detail":  err.Error(),
+		})
+	}
+	var FollowingIds []bson.ObjectID
+	FollowingSet := make(map[string]bool)
+	for _, idStr := range MainUser.Following {
+		FollowingSet[idStr] = true
+		if oid, err := bson.ObjectIDFromHex(idStr); err == nil {
+			FollowingIds = append(FollowingIds, oid)
+		}
+	}
+	if len(FollowingIds) == 0 {
+		return c.Status(fiber.StatusOK).JSON(fiber.Map{
+			"success": true,
+			"data":    []models.UserModel{},
+		})
+	}
+	cursor, err := UserCollection.Find(ctx, bson.M{"_id": bson.M{"$in": FollowingIds}}, nil)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "cannot fetch following users",
+		})
+	}
+	defer cursor.Close(ctx)
+	var FollowingUsers []models.UserModel
+	if err := cursor.All(ctx, &FollowingUsers); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "cannot decode following users",
+		})
+	}
+	ExcludeID := c.Query("id")
+	SuggestedSet := make(map[string]bool)
+	var SuggestedOIDs []bson.ObjectID
+	for _, u := range FollowingUsers {
+		for _, idStr := range u.Following {
+			if idStr == MainUserHex || idStr == ExcludeID || FollowingSet[idStr] || SuggestedSet[idStr] {
+				continue
+			}
+			if oid, err := bson.ObjectIDFromHex(idStr); err == nil {
+				SuggestedSet[idStr] = true
+				SuggestedOIDs = append(SuggestedOIDs, oid)
+			}
+		}
+	}
+	if len(SuggestedOIDs) == 0 {
+		return c.Status(fiber.StatusOK).JSON(fiber.Map{
+			"success": true,
+			"data":    []models.UserModel{},
+		})
+	}
+	SugCursor, err := UserCollection.Find(ctx, bson.M{"_id": bson.M{"$in": SuggestedOIDs}})
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "cannot fetch suggested users",
+		})
+	}
+	defer SugCursor.Close(ctx)
+	if err := SugCursor.All(ctx, &AllSugUsers); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "cannot decode suggested users",
+		})
+	}
+	if AllSugUsers == nil {
+		AllSugUsers = []models.UserModel{}
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"success": true,
+		"data":    AllSugUsers,
 	})
 }

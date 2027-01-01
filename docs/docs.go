@@ -111,6 +111,60 @@ const docTemplate = `{
                 }
             }
         },
+        "/users/suggestion": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "get suggested users",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "summary": "get suggested users",
+                "parameters": [
+                    {
+                        "description": "details ",
+                        "name": "user",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/models.UpdateUser"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/users/{id}": {
             "get": {
                 "description": "get user by id",
@@ -222,7 +276,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "follow or unfllow user",
+                "description": "follow or unfollow user",
                 "consumes": [
                     "application/json"
                 ],
@@ -232,7 +286,7 @@ const docTemplate = `{
                 "tags": [
                     "Users"
                 ],
-                "summary": "follow or unfllow user",
+                "summary": "follow or unfollow user",
                 "parameters": [
                     {
                         "type": "string",
