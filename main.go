@@ -44,8 +44,10 @@ func main() {
 		return c.SendString("Hello, World!")
 	})
 
+	/*Setup Routes*/
 	routes.SetupAuthRoutes(app)
 	routes.SetupUserRoutes(app)
+	routes.SetupPostRoutes(app)
 
 	app.Get("/swagger/*", swaggo.HandlerDefault)
 
