@@ -12,5 +12,6 @@ func SetupUserRoutes(app *fiber.App) {
 	user := users.Group("/:id")
 	user.Get("/", controllers.GetUserById)
 	user.Patch("/", middleware.AuthMiddleware, controllers.UpdateUser)
+	user.Patch("/following", middleware.AuthMiddleware, controllers.FollowingUser)
 
 }

@@ -3,8 +3,10 @@ package controllers
 import (
 	"context"
 	"errors"
+	"slices"
 	"social-app/database"
 	"social-app/models"
+	"sort"
 	"strings"
 	"time"
 
@@ -51,7 +53,7 @@ func GetUserById(c fiber.Ctx) error {
 	})
 }
 
-// UpdateUSer
+// UpdateUser
 // @Summary update a user
 // @Description update a user
 // @Tags Users
@@ -144,5 +146,81 @@ func UpdateUser(c fiber.Ctx) error {
 		"success": true,
 		"data":    updateUser,
 		"posts":   []string{},
+	})
+}
+
+// FollowingUser
+// @Summary follow or unfllow user
+// @Description follow or unfllow user
+// @Tags Users
+// @Accept json
+// @Produce json
+// @Param id path string true "User Id"
+// @Param user body models.UpdateUser true "details "
+// @Failure 200 {object} map[string]any
+// @Failure 400 {object} map[string]any
+// @Failure 409 {object} map[string]any
+// @security BearerAuth
+// @Router /users/{id}/following [patch]
+func FollowingUser(c fiber.Ctx) error {
+	var UserCollection = database.DB.Collection("users")
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	var FirstUser models.UserModel
+	var SecondUser models.UserModel
+
+	FirstUserID, _ := bson.ObjectIDFromHex(c.Params("id"))
+	SecondUserID, _ := bson.ObjectIDFromHex(c.Locals("UserId").(string))
+	err := UserCollection.FindOne(ctx, bson.M{"_id": FirstUserID}).Decode(&FirstUser)
+	err = UserCollection.FindOne(ctx, bson.M{"_id": SecondUserID}).Decode(&SecondUser)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "cannot fetch user",
+		})
+	}
+	fuid := c.Params("id")
+	suid := c.Locals("UserId").(string)
+
+	if slices.Contains(FirstUser.Followers, suid) {
+		i := sort.SearchStrings(FirstUser.Followers, suid)
+		FirstUser.Followers = slices.Delete(FirstUser.Followers, i, i+1)
+		i = sort.SearchStrings(SecondUser.Following, fuid)
+		SecondUser.Following = slices.Delete(SecondUser.Following, i, i+1)
+	} else {
+		FirstUser.Followers = append(FirstUser.Followers, suid)
+		SecondUser.Following = append(SecondUser.Following, fuid)
+
+		//TODO :: Create notification
+	}
+	updateFirst := bson.M{"followers": FirstUser.Followers}
+	updateSecond := bson.M{"following": SecondUser.Following}
+
+	_, err = UserCollection.UpdateOne(ctx, bson.M{"_id": FirstUserID}, bson.M{"$set": updateFirst})
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "cannot update first user",
+		})
+	}
+	_, err = UserCollection.UpdateOne(
+		ctx,
+		bson.M{"_id": SecondUserID},
+		bson.M{"$set": updateSecond},
+	)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"success": false,
+			"error":   "cannot update second user",
+		})
+	}
+	FirstUser.Followers = updateFirst["followers"].([]string)
+	SecondUser.Following = updateSecond["following"].([]string)
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"success": true,
+		"data": fiber.Map{
+			"first_user":  FirstUser,
+			"second_user": SecondUser,
+		},
 	})
 }

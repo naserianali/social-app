@@ -201,6 +201,46 @@ paths:
       summary: update a user
       tags:
       - Users
+  /users/{id}/following:
+    patch:
+      consumes:
+      - application/json
+      description: follow or unfllow user
+      parameters:
+      - description: User Id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 'details '
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateUser'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: follow or unfllow user
+      tags:
+      - Users
 schemes:
 - http
 securityDefinitions:
